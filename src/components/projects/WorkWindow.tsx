@@ -1,16 +1,12 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { content } from "@/content";
 
-// Screenshots shown in the mosaic inside the window
-const SHOTS = [
-  "/screens/jayasvictorytravel.webp",
-  "/screens/chinalankamotors.webp",
-  "/screens/valorclothing.webp",
-  "/screens/hotelsevenway.webp",
-  "/screens/unicareconnect.webp",
-  "/screens/maisonashri.webp",
-];
+// The mosaic inside the window has 6 tiles, filled from the project screenshots
+// (edited in the SYNCODE portal); with fewer than 6 projects they repeat.
+const images = content.projects.map((p) => p.image);
+const SHOTS = images.length > 0 ? Array.from({ length: 6 }, (_, i) => images[i % images.length]) : [];
 
 /**
  * Scroll-driven opener for the Projects page. A small window of project
@@ -71,8 +67,8 @@ export const WorkWindow = () => {
             style={{ scale: mosaicScale }}
             className="absolute inset-[-2%] grid grid-cols-3 grid-rows-2 gap-2 p-2"
           >
-            {SHOTS.map((src) => (
-              <div key={src} className="overflow-hidden rounded-xl">
+            {SHOTS.map((src, i) => (
+              <div key={i} className="overflow-hidden rounded-xl">
                 <img src={src} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
               </div>
             ))}

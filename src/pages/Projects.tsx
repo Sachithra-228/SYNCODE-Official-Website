@@ -10,84 +10,25 @@ import { RollText } from "@/components/ui/roll-text";
 import { Crosshairs } from "@/components/ui/crosshairs";
 import WorkWindow from "@/components/projects/WorkWindow";
 import ToolPlayground from "@/components/projects/ToolPlayground";
+import { content, type ProjectItem } from "@/content";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-type Project = {
-  title: string;
-  category: string;
-  description: string;
-  image: string;
-  url: string;
-  domain: string;
-  tags: string[];
+type Project = ProjectItem & { domain: string };
+
+/** "https://www.valorclothing.lk/" → "valorclothing.lk" */
+const domainOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 };
 
-const projects: Project[] = [
-  {
-    title: "China Lanka Motors",
-    category: "Automotive Website",
-    description:
-      "A conversion-focused automotive platform built for trust, inventory clarity, and smooth lead capture across desktop and mobile.",
-    image: "/screens/chinalankamotors.webp",
-    url: "https://www.chinalankamotors.com/",
-    domain: "chinalankamotors.com",
-    tags: ["Web Design", "Lead Generation", "Performance"],
-  },
-  {
-    title: "Jayas Victory Travels",
-    category: "Travel Platform",
-    description:
-      "A travel web experience designed to highlight tours, simplify enquiries, and increase booking intent with a clear user journey.",
-    image: "/screens/jayasvictorytravel.webp",
-    url: "https://www.jayasvictorytravels.com/",
-    domain: "jayasvictorytravels.com",
-    tags: ["Travel UX", "Responsive UI", "Brand Website"],
-  },
-  {
-    title: "Valor Clothing",
-    category: "Fashion E-Commerce",
-    description:
-      "A premium fashion shopping experience for luxury clothing essentials, limited capsules, and editorial collections.",
-    image: "/screens/valorclothing.webp",
-    url: "https://www.valorclothing.lk/",
-    domain: "valorclothing.lk",
-    tags: ["E-Commerce", "Fashion", "Brand Experience"],
-  },
-  {
-    title: "Unicare Connect",
-    category: "Student Support Platform",
-    description:
-      "Financial aid, career growth, wellness services, and mentorship for university students, brought together in one platform.",
-    image: "/screens/unicareconnect.webp",
-    url: "https://www.unicareconnect.com/",
-    domain: "unicareconnect.com",
-    tags: ["Platform", "Accessibility", "Product Design"],
-  },
-  {
-    title: "Hotel Seven Way",
-    category: "Hospitality Website",
-    description:
-      "A modern hotel website focused on visual storytelling, room discovery, and conversion-ready booking flows.",
-    image: "/screens/hotelsevenway.webp",
-    url: "https://hotel-seven-way.vercel.app/",
-    domain: "hotel-seven-way.vercel.app",
-    tags: ["Hospitality", "UI/UX", "Conversion"],
-  },
-  {
-    title: "Maison Ashri",
-    category: "Lifestyle Brand Site",
-    description:
-      "A refined, brand-forward web experience balancing minimal design, visual hierarchy, and smooth storytelling.",
-    image: "/screens/maisonashri.webp",
-    url: "https://maisonashri.vercel.app/",
-    domain: "maisonashri.vercel.app",
-    tags: ["Branding", "Visual Design", "Front-End"],
-  },
-];
-
+// Projects are edited in the SYNCODE portal (Website → Projects)
+const projects: Project[] = content.projects.map((p) => ({ ...p, domain: domainOf(p.url) }));
 
 // The pinned horizontal gallery runs on wide screens. Phones, tablets and the
 // pre-rendered HTML get a vertical stack. The sideways movement follows the visitor's

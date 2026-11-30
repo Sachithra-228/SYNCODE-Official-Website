@@ -1,0 +1,164 @@
+{
+  "business": {
+    "phone": "+94 77 921 4221",
+    "whatsapp": "+94 70 291 1223",
+    "email": "team.syncode@gmail.com",
+    "street": "1166 Park Road",
+    "locality": "Pannipitiya",
+    "postal_code": "10230",
+    "maps_url": "https://www.google.com/maps/place/Team+SYNCODE/@6.8624524,79.9621747,17z",
+    "hours": {
+      "weekdays": {
+        "opens": "09:00",
+        "closes": "18:00"
+      },
+      "saturday": {
+        "opens": "09:00",
+        "closes": "13:00"
+      },
+      "sunday": {
+        "opens": null,
+        "closes": null
+      }
+    },
+    "social": {
+      "facebook": "https://www.facebook.com/profile.php?id=61580786259033",
+      "instagram": "https://www.instagram.com/team.syncode/",
+      "linkedin": "https://www.linkedin.com/in/team-syncode-680938398/",
+      "tiktok": "https://www.tiktok.com/@syncode4"
+    }
+  },
+  "clients": [
+    {
+      "name": "China Lanka Motors",
+      "industry": "Automotive",
+      "logo": "/logos/china-lanka-motors.png",
+      "bg": "#ffffff",
+      "large": true
+    },
+    {
+      "name": "Valor",
+      "industry": "Fashion E-Commerce",
+      "logo": "/logos/valor.png",
+      "bg": "#040404",
+      "large": false
+    },
+    {
+      "name": "Jayas Victory Travels",
+      "industry": "Travel & Tourism",
+      "logo": "/logos/jayas-victory-travels.png",
+      "bg": "#fdfdfd",
+      "large": true
+    },
+    {
+      "name": "REHOB",
+      "industry": "Artist Management",
+      "logo": "/logos/rehob.png",
+      "bg": "#131315",
+      "large": false
+    },
+    {
+      "name": "Prasanna Tailors",
+      "industry": "Tailoring",
+      "logo": "/logos/prasanna-tailors.png",
+      "bg": "#100f0c",
+      "large": false
+    },
+    {
+      "name": "Voigue",
+      "industry": "Corporate & Careers",
+      "logo": "/logos/voigue.png",
+      "bg": "#ffffff",
+      "large": false
+    },
+    {
+      "name": "Amara",
+      "industry": "Construction",
+      "logo": "/logos/amara.png",
+      "bg": "#1e1e1e",
+      "large": false
+    },
+    {
+      "name": "Bloom Coffee Shop",
+      "industry": "Café",
+      "logo": "/logos/bloom.png",
+      "bg": "#000000",
+      "large": false
+    }
+  ],
+  "projects": [
+    {
+      "title": "China Lanka Motors",
+      "category": "Automotive Website",
+      "description": "A conversion-focused automotive platform built for trust, inventory clarity, and smooth lead capture across desktop and mobile.",
+      "image": "/screens/chinalankamotors.webp",
+      "url": "https://www.chinalankamotors.com/",
+      "tags": [
+        "Web Design",
+        "Lead Generation",
+        "Performance"
+      ]
+    },
+    {
+      "title": "Jayas Victory Travels",
+      "category": "Travel Platform",
+      "description": "A travel web experience designed to highlight tours, simplify enquiries, and increase booking intent with a clear user journey.",
+      "image": "/screens/jayasvictorytravel.webp",
+      "url": "https://www.jayasvictorytravels.com/",
+      "tags": [
+        "Travel UX",
+        "Responsive UI",
+        "Brand Website"
+      ]
+    },
+    {
+      "title": "Valor Clothing",
+      "category": "Fashion E-Commerce",
+      "description": "A premium fashion shopping experience for luxury clothing essentials, limited capsules, and editorial collections.",
+      "image": "/screens/valorclothing.webp",
+      "url": "https://www.valorclothing.lk/",
+      "tags": [
+        "E-Commerce",
+        "Fashion",
+        "Brand Experience"
+      ]
+    },
+    {
+      "title": "Unicare Connect",
+      "category": "Student Support Platform",
+      "description": "Financial aid, career growth, wellness services, and mentorship for university students, brought together in one platform.",
+      "image": "/screens/unicareconnect.webp",
+      "url": "https://www.unicareconnect.com/",
+      "tags": [
+        "Platform",
+        "Accessibility",
+        "Product Design"
+      ]
+    },
+    {
+      "title": "Hotel Seven Way",
+      "category": "Hospitality Website",
+      "description": "A modern hotel website focused on visual storytelling, room discovery, and conversion-ready booking flows.",
+      "image": "/screens/hotelsevenway.webp",
+      "url": "https://hotel-seven-way.vercel.app/",
+      "tags": [
+        "Hospitality",
+        "UI/UX",
+        "Conversion"
+      ]
+    },
+    {
+      "title": "Maison Ashri",
+      "category": "Lifestyle Brand Site",
+      "description": "A refined, brand-forward web experience balancing minimal design, visual hierarchy, and smooth storytelling.",
+      "image": "/screens/maisonashri.webp",
+      "url": "https://maisonashri.vercel.app/",
+      "tags": [
+        "Branding",
+        "Visual Design",
+        "Front-End"
+      ]
+    }
+  ],
+  "testimonials": []
+}
