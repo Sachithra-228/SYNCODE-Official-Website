@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Phone, MapPin, Mail, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { Send, Phone, CheckCircle2, Info } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
   LIMITS,
@@ -12,15 +12,9 @@ import {
   type ContactErrors,
 } from "@/lib/contact-validation";
 import { sendEnquiry } from "@/lib/contact-send";
+import ConnectSection, { WhatsAppIcon } from "@/components/contact/ConnectSection";
 import Footer from "@/components/layout/Footer";
-import { business, formatHours, localityLine } from "@/lib/site";
 import { RollText } from "@/components/ui/roll-text";
-
-const WhatsAppIcon = ({ size = 20 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-  </svg>
-);
 
 type FormData = {
   name: string;
@@ -33,36 +27,6 @@ const inputClass =
   "w-full px-6 py-4 rounded-2xl bg-card border border-border/50 text-foreground " +
   "placeholder:text-muted-foreground focus:outline-none focus:border-foreground/30 transition-colors duration-300";
 
-const contactCards = [
-  {
-    icon: Mail,
-    label: "Email Us",
-    value: business.email,
-    sub: "We reply within 24 hours",
-    href: `mailto:${business.email}`,
-  },
-  {
-    icon: Phone,
-    label: "Call Us",
-    value: business.phone,
-    sub: "Mon – Fri 9:00 – 18:00, Sat 9:00 – 13:00",
-    href: business.phoneHref,
-  },
-  {
-    icon: WhatsAppIcon,
-    label: "WhatsApp",
-    value: business.whatsapp,
-    sub: "Message us anytime",
-    href: business.whatsappHref,
-  },
-  {
-    icon: MapPin,
-    label: "Our Location",
-    value: business.address.street,
-    sub: `${localityLine}, ${business.address.country}`,
-    href: business.mapsUrl,
-  },
-];
 
 const EMPTY: FormData = { name: "", email: "", phone: "", message: "" };
 const FIELD_ORDER: (keyof FormData)[] = ["name", "email", "phone", "message"];
@@ -70,8 +34,9 @@ const FIELD_ORDER: (keyof FormData)[] = ["name", "email", "phone", "message"];
 /** Error text under a field, announced by screen readers. */
 const FieldError = ({ id, children, className = "mt-2" }: { id: string; children?: React.ReactNode; className?: string }) =>
   children ? (
-    <p id={id} role="alert" className={`${className} text-sm text-red-400`}>
-      {children}
+    <p id={id} role="alert" className={`${className} flex items-start gap-2 text-sm text-foreground/70`}>
+      <Info size={14} className="mt-[3px] shrink-0 text-foreground/50" aria-hidden="true" />
+      <span>{children}</span>
     </p>
   ) : null;
 
@@ -90,7 +55,11 @@ const Contact = () => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const field = e.target.name as keyof FormData;
-    const value = e.target.value;
+    let value = e.target.value;
+    if (field === "phone") {
+      // Letters can't be typed: keep digits, spaces, dashes, brackets and a single leading +
+      value = value.replace(/[^\d\s()+-]/g, "").replace(/(?!^)\+/g, "");
+    }
     setFormData((prev) => ({ ...prev, [field]: value }));
     // Once a field has been visited, keep its error up to date while typing
     if (touched[field]) setErrors((prev) => ({ ...prev, [field]: validateField(field, value) }));
@@ -146,7 +115,7 @@ const Contact = () => {
 
   const emailSuggestion = errors.email ? suggestEmail(formData.email) : null;
   const fieldClass = (field: keyof FormData) =>
-    `${inputClass} ${errors[field] ? "border-red-500/60 focus:border-red-400" : ""}`;
+    `${inputClass} ${errors[field] ? "border-foreground/40 bg-foreground/[0.03] focus:border-foreground/70" : ""}`;
   const describedBy = (field: keyof FormData) => (errors[field] ? `${field}-error` : undefined);
 
   return (
@@ -177,16 +146,15 @@ const Contact = () => {
           </div>
         </section>
 
-        {/* Form + Info */}
-        <section className="pb-32">
+        {/* Form */}
+        <section className="pb-24 md:pb-32">
           <div className="container-wide">
-            <div className="grid lg:grid-cols-2 gap-16">
+            <div className="mx-auto max-w-3xl">
 
-              {/* Left: Form or Success */}
               <motion.div
-                initial={{ opacity: 0, x: -40 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6 }}
+                initial={{ opacity: 0, y: 60, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
                 viewport={{ once: true }}
               >
                 <AnimatePresence mode="wait">
@@ -244,8 +212,8 @@ const Contact = () => {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl
-                                     bg-[#25D366]/10 border border-[#25D366]/20 text-[#25D366]
-                                     hover:bg-[#25D366]/20 transition-colors duration-300 text-sm font-medium"
+                                     bg-foreground text-background border border-foreground
+                                     hover:bg-foreground/90 transition-colors duration-300 text-sm font-medium"
                         >
                           <WhatsAppIcon size={16} />
                           WhatsApp Us
@@ -284,8 +252,21 @@ const Contact = () => {
                       ref={formRef}
                       onSubmit={handleSubmit}
                       noValidate
-                      className="space-y-5"
+                      className="stagger-in relative space-y-5 rounded-[2rem] border border-white/10 bg-white/[0.02] p-6 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] md:p-10"
                     >
+                      <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
+                        <div>
+                          <p className="text-xs uppercase tracking-widest text-muted-foreground">Start a project</p>
+                          <h2 className="mt-2 text-3xl font-black tracking-tight md:text-4xl">Send us a message</h2>
+                        </div>
+                        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <span className="relative flex h-2 w-2">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-foreground/60" />
+                            <span className="relative inline-flex h-2 w-2 rounded-full bg-foreground" />
+                          </span>
+                          We reply within 24 hours
+                        </p>
+                      </div>
                       {/* Hidden from people; bots that fill it in are ignored */}
                       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
                         <label htmlFor="company_website">Leave this field empty</label>
@@ -303,7 +284,7 @@ const Contact = () => {
                       <div className="grid sm:grid-cols-2 gap-5">
                         <div>
                           <label htmlFor="name" className="block text-sm font-medium text-foreground mb-2">
-                            Full Name <span className="text-red-400">*</span>
+                            Full Name <span className="text-foreground/40">*</span>
                           </label>
                           <input type="text" id="name" name="name" value={formData.name}
                             onChange={handleChange} onBlur={handleBlur} placeholder="Your full name"
@@ -314,7 +295,7 @@ const Contact = () => {
                         </div>
                         <div>
                           <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
-                            Email <span className="text-red-400">*</span>
+                            Email <span className="text-foreground/40">*</span>
                           </label>
                           <input type="email" id="email" name="email" value={formData.email}
                             onChange={handleChange} onBlur={handleBlur} placeholder="your@email.com"
@@ -356,7 +337,7 @@ const Contact = () => {
 
                       <div>
                         <label htmlFor="message" className="block text-sm font-medium text-foreground mb-2">
-                          Message <span className="text-red-400">*</span>
+                          Message <span className="text-foreground/40">*</span>
                         </label>
                         <textarea id="message" name="message" value={formData.message}
                           onChange={handleChange} onBlur={handleBlur} rows={6}
@@ -371,7 +352,7 @@ const Contact = () => {
                             id="message-count"
                             className={`ml-auto shrink-0 text-xs ${
                               formData.message.trim().length > 0 && formData.message.trim().length < LIMITS.messageMin
-                                ? "text-red-400"
+                                ? "text-foreground/80"
                                 : "text-muted-foreground"
                             }`}
                           >
@@ -381,7 +362,7 @@ const Contact = () => {
                       </div>
 
                       {error && (
-                        <p className="text-sm text-red-400 bg-red-500/10 border border-red-500/20
+                        <p className="text-sm text-foreground/80 bg-foreground/5 border border-foreground/15
                                        rounded-xl px-4 py-3">
                           {error}
                         </p>
@@ -421,86 +402,11 @@ const Contact = () => {
                 </AnimatePresence>
               </motion.div>
 
-              {/* Right: Info cards + Map */}
-              <motion.div
-                initial={{ opacity: 0, x: 40 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6 }}
-                viewport={{ once: true }}
-                className="space-y-6"
-              >
-                <div>
-                  <h2 className="text-display-sm mb-3">Other Ways to Connect</h2>
-                  <p className="text-muted-foreground leading-relaxed">
-                    Prefer to reach out directly? We're always happy to hear from you.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {contactCards.map(({ icon: Icon, label, value, sub, href }) => (
-                    <a
-                      key={label}
-                      href={href}
-                      target={href.startsWith("http") ? "_blank" : undefined}
-                      rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-                      className="group flex items-start gap-4 p-5 rounded-2xl bg-card
-                                 border border-border/50 hover:border-foreground/30
-                                 transition-all duration-300 card-float"
-                    >
-                      <div className="w-10 h-10 rounded-xl bg-foreground/5 flex items-center justify-center
-                                      group-hover:bg-foreground/10 transition-colors duration-300 flex-shrink-0 mt-0.5">
-                        <Icon size={20} className="text-foreground" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-sm mb-0.5">{label}</h3>
-                        <p className="text-sm text-foreground/80 truncate">{value}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{sub}</p>
-                      </div>
-                      <ArrowUpRight size={15}
-                        className="text-foreground/20 group-hover:text-foreground transition-colors flex-shrink-0 mt-1" />
-                    </a>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 p-5 rounded-2xl bg-card border border-border/50">
-                  <address className="not-italic">
-                    <h3 className="font-semibold text-sm mb-2">{business.name}</h3>
-                    <p className="text-sm text-foreground/80 leading-relaxed">
-                      {business.address.street}
-                      <br />
-                      {localityLine}
-                      <br />
-                      {business.address.country}
-                    </p>
-                  </address>
-                  <div>
-                    <h3 className="font-semibold text-sm mb-2">Business Hours</h3>
-                    <dl className="text-sm text-foreground/80 leading-relaxed">
-                      {business.hours.map((h) => (
-                        <div key={h.label} className="flex justify-between gap-4">
-                          <dt>{h.label}</dt>
-                          <dd>{formatHours(h)}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                </div>
-
-                <div className="rounded-3xl overflow-hidden bg-card border border-border/50" style={{ height: 300 }}>
-                  <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.0!2d79.9621747!3d6.8624524!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae25100604ed513:0xd70a0b032be3616f!2sTeam+SYNCODE!5e0!3m2!1sen!2s!4v1700000000000!5m2!1sen!2s"
-                    width="100%" height="100%"
-                    style={{ border: 0, filter: "grayscale(100%) invert(92%) contrast(83%)" }}
-                    allowFullScreen loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    title="Team SYNCODE Location"
-                  />
-                </div>
-              </motion.div>
-
             </div>
           </div>
         </section>
+
+        <ConnectSection />
       </main>
       <Footer />
     </div>
