@@ -1,8 +1,17 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, Phone, MapPin, Mail, ArrowUpRight, CheckCircle2 } from "lucide-react";
-import emailjs from "@emailjs/browser";
 import { Link } from "react-router-dom";
+import {
+  LIMITS,
+  cleanPhone,
+  normalise,
+  suggestEmail,
+  validateContact,
+  validateField,
+  type ContactErrors,
+} from "@/lib/contact-validation";
+import { sendEnquiry } from "@/lib/contact-send";
 import Footer from "@/components/layout/Footer";
 import { business, formatHours, localityLine } from "@/lib/site";
 import { RollText } from "@/components/ui/roll-text";
@@ -55,61 +64,90 @@ const contactCards = [
   },
 ];
 
+const EMPTY: FormData = { name: "", email: "", phone: "", message: "" };
+const FIELD_ORDER: (keyof FormData)[] = ["name", "email", "phone", "message"];
+
+/** Error text under a field, announced by screen readers. */
+const FieldError = ({ id, children, className = "mt-2" }: { id: string; children?: React.ReactNode; className?: string }) =>
+  children ? (
+    <p id={id} role="alert" className={`${className} text-sm text-red-400`}>
+      {children}
+    </p>
+  ) : null;
+
 const Contact = () => {
-  const [formData, setFormData] = useState<FormData>({ name: "", email: "", phone: "", message: "" });
+  const [formData, setFormData] = useState<FormData>(EMPTY);
+  const [errors, setErrors] = useState<ContactErrors>({});
+  const [touched, setTouched] = useState<Partial<Record<keyof FormData, boolean>>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [confirmationSent, setConfirmationSent] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Spam protection: a hidden field people never see, and the time the form was opened
+  const [trap, setTrap] = useState("");
+  const openedAt = useRef(Date.now());
+  const formRef = useRef<HTMLFormElement>(null);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const field = e.target.name as keyof FormData;
+    const value = e.target.value;
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    // Once a field has been visited, keep its error up to date while typing
+    if (touched[field]) setErrors((prev) => ({ ...prev, [field]: validateField(field, value) }));
+  };
+
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const field = e.target.name as keyof FormData;
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    setErrors((prev) => ({ ...prev, [field]: validateField(field, e.target.value) }));
+  };
+
+  const applySuggestedEmail = (suggestion: string) => {
+    setFormData((prev) => ({ ...prev, email: suggestion }));
+    setErrors((prev) => ({ ...prev, email: undefined }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    if (isSubmitting) return;
     setError(null);
 
+    const found = validateContact(formData);
+    setErrors(found);
+    setTouched({ name: true, email: true, phone: true, message: true });
+    const firstInvalid = FIELD_ORDER.find((f) => found[f]);
+    if (firstInvalid) {
+      formRef.current?.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
+      return;
+    }
+
+    // Bots fill hidden fields and submit instantly: pretend it worked and send nothing
+    if (trap || Date.now() - openedAt.current < 2500) {
+      setSubmitted(true);
+      return;
+    }
+
+    setIsSubmitting(true);
     try {
-      // ── 1. Notify SYNCODE team via Web3Forms ──────────────────────────
-      const teamRes = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: "918e4981-5648-4e5c-b8c3-7410d3dc5f47",
-          subject: `New Enquiry from ${formData.name} — SYNCODE Website`,
-          from_name: "SYNCODE Contact Form",
-          replyto: formData.email,
-          "Client Name": formData.name,
-          "Client Email": formData.email,
-          "Client Phone": formData.phone || "Not provided",
-          "Project Details": formData.message,
-        }),
-      });
-      const teamJson = await teamRes.json();
-      if (!teamJson.success) throw new Error("team_notify_failed");
-
-      // ── 2. Send branded confirmation email TO the user via EmailJS ────
-      await emailjs.send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_USER_ID,
-        {
-          to_name: formData.name,
-          to_email: formData.email,
-          user_message: formData.message,
-          user_phone: formData.phone || "Not provided",
-          reply_to: "team.syncode@gmail.com",
-        },
-        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-      );
-
+      const clean = normalise(formData);
+      const { confirmationSent: sent } = await sendEnquiry({ ...clean, phone: clean.phone ? cleanPhone(clean.phone) : "" });
+      setFormData(clean);
+      setConfirmationSent(sent);
       setSubmitted(true);
     } catch (err) {
       console.error(err);
-      setError("Something went wrong. Please try again or reach us at team.syncode@gmail.com");
+      setError(
+        "We couldn't send your message just now. Please try again, or reach us on WhatsApp or at team.syncode@gmail.com."
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  const emailSuggestion = errors.email ? suggestEmail(formData.email) : null;
+  const fieldClass = (field: keyof FormData) =>
+    `${inputClass} ${errors[field] ? "border-red-500/60 focus:border-red-400" : ""}`;
+  const describedBy = (field: keyof FormData) => (errors[field] ? `${field}-error` : undefined);
 
   return (
     <div className="min-h-screen bg-background">
@@ -168,9 +206,15 @@ const Contact = () => {
                         <h2 className="text-2xl font-bold mb-2">Message Received</h2>
                         <p className="text-muted-foreground leading-relaxed">
                           Thank you,{" "}
-                          <span className="text-foreground font-medium">{formData.name}</span>.
-                          A confirmation has been sent to{" "}
-                          <span className="text-foreground font-medium">{formData.email}</span>.
+                          <span className="text-foreground font-medium">{formData.name}</span>.{" "}
+                          {confirmationSent ? (
+                            <>
+                              A confirmation has been sent to{" "}
+                              <span className="text-foreground font-medium">{formData.email}</span>.{" "}
+                            </>
+                          ) : (
+                            "Your message has reached our team. "
+                          )}
                           Our team will respond within 24 hours.
                         </p>
                       </div>
@@ -220,7 +264,10 @@ const Contact = () => {
                       <button
                         onClick={() => {
                           setSubmitted(false);
-                          setFormData({ name: "", email: "", phone: "", message: "" });
+                          setFormData(EMPTY);
+                          setErrors({});
+                          setTouched({});
+                          openedAt.current = Date.now();
                         }}
                         className="text-sm text-muted-foreground hover:text-foreground
                                    transition-colors duration-300 underline underline-offset-4"
@@ -234,25 +281,63 @@ const Contact = () => {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
+                      ref={formRef}
                       onSubmit={handleSubmit}
+                      noValidate
                       className="space-y-5"
                     >
+                      {/* Hidden from people; bots that fill it in are ignored */}
+                      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                        <label htmlFor="company_website">Leave this field empty</label>
+                        <input
+                          type="text"
+                          id="company_website"
+                          name="company_website"
+                          tabIndex={-1}
+                          autoComplete="off"
+                          value={trap}
+                          onChange={(e) => setTrap(e.target.value)}
+                        />
+                      </div>
+
                       <div className="grid sm:grid-cols-2 gap-5">
                         <div>
                           <label htmlFor="name" className="block text-sm font-medium text-foreground mb-2">
                             Full Name <span className="text-red-400">*</span>
                           </label>
                           <input type="text" id="name" name="name" value={formData.name}
-                            onChange={handleChange} required placeholder="Your full name"
-                            className={inputClass} />
+                            onChange={handleChange} onBlur={handleBlur} placeholder="Your full name"
+                            autoComplete="name" maxLength={LIMITS.nameMax + 20}
+                            aria-required="true" aria-invalid={!!errors.name} aria-describedby={describedBy("name")}
+                            className={fieldClass("name")} />
+                          <FieldError id="name-error">{errors.name}</FieldError>
                         </div>
                         <div>
                           <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
                             Email <span className="text-red-400">*</span>
                           </label>
                           <input type="email" id="email" name="email" value={formData.email}
-                            onChange={handleChange} required placeholder="your@email.com"
-                            className={inputClass} />
+                            onChange={handleChange} onBlur={handleBlur} placeholder="your@email.com"
+                            autoComplete="email" inputMode="email" maxLength={LIMITS.emailMax}
+                            aria-required="true" aria-invalid={!!errors.email} aria-describedby={describedBy("email")}
+                            className={fieldClass("email")} />
+                          <FieldError id="email-error">
+                            {emailSuggestion ? (
+                              <>
+                                Did you mean{" "}
+                                <button
+                                  type="button"
+                                  onClick={() => applySuggestedEmail(emailSuggestion)}
+                                  className="font-semibold text-foreground underline underline-offset-4"
+                                >
+                                  {emailSuggestion}
+                                </button>
+                                ?
+                              </>
+                            ) : (
+                              errors.email
+                            )}
+                          </FieldError>
                         </div>
                       </div>
 
@@ -262,8 +347,11 @@ const Contact = () => {
                           <span className="text-muted-foreground font-normal">(optional)</span>
                         </label>
                         <input type="tel" id="phone" name="phone" value={formData.phone}
-                          onChange={handleChange} placeholder="+1 234 567 8900"
-                          className={inputClass} />
+                          onChange={handleChange} onBlur={handleBlur} placeholder="+94 77 123 4567"
+                          autoComplete="tel" inputMode="tel" maxLength={24}
+                          aria-invalid={!!errors.phone} aria-describedby={describedBy("phone")}
+                          className={fieldClass("phone")} />
+                        <FieldError id="phone-error">{errors.phone}</FieldError>
                       </div>
 
                       <div>
@@ -271,9 +359,25 @@ const Contact = () => {
                           Message <span className="text-red-400">*</span>
                         </label>
                         <textarea id="message" name="message" value={formData.message}
-                          onChange={handleChange} required rows={6}
+                          onChange={handleChange} onBlur={handleBlur} rows={6}
+                          maxLength={LIMITS.messageMax}
                           placeholder="Tell us about your project, goals, and timeline..."
-                          className={`${inputClass} resize-none`} />
+                          aria-required="true" aria-invalid={!!errors.message}
+                          aria-describedby={`message-count${errors.message ? " message-error" : ""}`}
+                          className={`${fieldClass("message")} resize-none`} />
+                        <div className="mt-2 flex items-start justify-between gap-4">
+                          <FieldError id="message-error" className="">{errors.message}</FieldError>
+                          <span
+                            id="message-count"
+                            className={`ml-auto shrink-0 text-xs ${
+                              formData.message.trim().length > 0 && formData.message.trim().length < LIMITS.messageMin
+                                ? "text-red-400"
+                                : "text-muted-foreground"
+                            }`}
+                          >
+                            {formData.message.trim().length} / {LIMITS.messageMax}
+                          </span>
+                        </div>
                       </div>
 
                       {error && (
