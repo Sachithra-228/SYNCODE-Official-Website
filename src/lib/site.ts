@@ -1,42 +1,47 @@
 // Business details and per-page SEO metadata.
 // The business details must match the Google Business Profile exactly.
+// Contact details, address, hours and social links are edited in the SYNCODE
+// portal (Website → Business details); see src/content/index.ts.
+import { content } from "@/content";
 
 export const SITE_URL = "https://www.teamsyncode.com";
+
+const editable = content.business;
+
+/** Digits for tel: and wa.me links; a local Sri Lankan number starting with 0 gets the 94 country code. */
+const intlDigits = (phone: string) => {
+  const digits = phone.replace(/\D/g, "");
+  return digits.startsWith("0") ? `94${digits.slice(1)}` : digits;
+};
 
 export const business = {
   name: "Team SYNCODE",
   description:
     "Team SYNCODE is a software engineering studio based in Pannipitiya, Sri Lanka. We design and build websites, web apps, mobile apps, and e-commerce platforms.",
-  phone: "+94 77 921 4221",
-  phoneHref: "tel:+94779214221",
-  whatsapp: "+94 70 291 1223",
-  whatsappHref: "https://wa.me/94702911223",
-  email: "team.syncode@gmail.com",
+  phone: editable.phone,
+  phoneHref: `tel:+${intlDigits(editable.phone)}`,
+  whatsapp: editable.whatsapp,
+  whatsappHref: `https://wa.me/${intlDigits(editable.whatsapp)}`,
+  email: editable.email,
   address: {
-    street: "1166 Park Road",
-    locality: "Pannipitiya",
-    postalCode: "10230",
+    street: editable.street,
+    locality: editable.locality,
+    postalCode: editable.postal_code,
     country: "Sri Lanka",
     countryCode: "LK",
   },
   geo: { latitude: 6.8624524, longitude: 79.9621747 },
-  mapsUrl: "https://www.google.com/maps/place/Team+SYNCODE/@6.8624524,79.9621747,17z",
+  mapsUrl: editable.maps_url,
   hours: [
     {
       label: "Mon – Fri",
       days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-      opens: "09:00",
-      closes: "18:00",
+      ...editable.hours.weekdays,
     },
-    { label: "Sat", days: ["Saturday"], opens: "09:00", closes: "13:00" },
-    { label: "Sun", days: ["Sunday"], opens: null, closes: null },
+    { label: "Sat", days: ["Saturday"], ...editable.hours.saturday },
+    { label: "Sun", days: ["Sunday"], ...editable.hours.sunday },
   ],
-  social: {
-    facebook: "https://www.facebook.com/profile.php?id=61580786259033",
-    instagram: "https://www.instagram.com/team.syncode/",
-    linkedin: "https://www.linkedin.com/in/team-syncode-680938398/",
-    tiktok: "https://www.tiktok.com/@syncode4",
-  },
+  social: editable.social,
   logo: `${SITE_URL}/syncode-logo-round.png`,
   image: `${SITE_URL}/syncode-logo.webp`,
 };
@@ -47,6 +52,12 @@ export const localityLine = `${business.address.locality} ${business.address.pos
 
 export const formatHours = (h: (typeof business.hours)[number]) =>
   h.opens && h.closes ? `${h.opens.replace(/^0/, "")} – ${h.closes}` : "Closed";
+
+/** The open days only, e.g. "Mon – Fri 9:00 – 18:00 · Sat 9:00 – 13:00". */
+export const openHoursLine = business.hours
+  .filter((h) => h.opens && h.closes)
+  .map((h) => `${h.label} ${formatHours(h)}`)
+  .join(" · ");
 
 export type PageMeta = {
   title: string;
@@ -108,8 +119,10 @@ export const pages: Record<string, PageMeta> = {
   },
   "/contact": {
     title: "Contact Us | Team SYNCODE",
-    description:
-      "Contact Team SYNCODE at 1166 Park Road, Pannipitiya 10230, Sri Lanka. Call +94 77 921 4221 or email team.syncode@gmail.com. Open Mon–Fri 9:00–18:00, Sat 9:00–13:00.",
+    description: `Contact Team SYNCODE at ${addressLine}, Sri Lanka. Call ${business.phone} or email ${business.email}. Open ${business.hours
+      .filter((h) => h.opens && h.closes)
+      .map((h) => `${h.label.replace(/ – /, "–")} ${formatHours(h).replace(/ – /, "–")}`)
+      .join(", ")}.`,
   },
   "/privacy-policy": {
     title: "Privacy Policy | Team SYNCODE",

@@ -1,19 +1,17 @@
 import { TestimonialSlider } from "@/components/ui/testimonial-slider-1";
+import { content } from "@/content";
 
-type Review = {
-  id: number;
-  name: string;
-  affiliation: string;
-  quote: string;
-  imageSrc: string;
-  thumbnailSrc: string;
-};
-
-// Real client reviews only, quoted with the client's permission.
-// The section stays hidden on the homepage while this list is empty.
-// If there is no photo of the person, use the client's logo from /public
-// (for example "/chinalankamotors.webp") for both imageSrc and thumbnailSrc.
-const reviews: Review[] = [];
+// Real client reviews only, quoted with the client's permission. They're edited
+// in the SYNCODE portal (Website → Testimonials); the section stays hidden on the
+// homepage while the list is empty.
+const reviews = content.testimonials.map((t, index) => ({
+  id: index,
+  name: t.name,
+  affiliation: t.affiliation,
+  quote: t.quote,
+  imageSrc: t.image,
+  thumbnailSrc: t.image,
+}));
 
 export const Testimonials = () => {
   if (reviews.length === 0) return null;

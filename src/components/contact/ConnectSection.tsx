@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { business, formatHours, localityLine } from "@/lib/site";
+import { business, formatHours, localityLine, openHoursLine } from "@/lib/site";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -22,7 +22,7 @@ const TikTokIcon = ({ size = 20, className }: { size?: number; className?: strin
 
 const channels: { icon: IconComponent; label: string; value: string; note: string; href: string }[] = [
   { icon: Mail, label: "Email", value: business.email, note: "We reply within 24 hours", href: `mailto:${business.email}` },
-  { icon: Phone, label: "Call", value: business.phone, note: "Mon – Fri 9:00 – 18:00 · Sat 9:00 – 13:00", href: business.phoneHref },
+  { icon: Phone, label: "Call", value: business.phone, note: openHoursLine, href: business.phoneHref },
   { icon: WhatsAppIcon, label: "WhatsApp", value: business.whatsapp, note: "Message us anytime", href: business.whatsappHref },
   { icon: MapPin, label: "Visit", value: business.address.street, note: `${localityLine}, ${business.address.country}`, href: business.mapsUrl },
 ];

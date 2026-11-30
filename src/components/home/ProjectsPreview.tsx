@@ -3,30 +3,14 @@ import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-moti
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { RollText } from "@/components/ui/roll-text";
+import { content, type ClientLogo } from "@/content";
 import { cn } from "@/lib/utils";
 
-type Client = {
-  name: string;
-  industry: string;
-  /** Logo file in /public/logos */
-  logo: string;
-  /** The logo image's own background colour, so the tile blends with it */
-  bg: string;
-  /** Square logos with lots of empty space around them are drawn larger */
-  large?: boolean;
-};
+type Client = ClientLogo;
 
-// Ordered so light and dark tiles alternate across the grid
-const clients: Client[] = [
-  { name: "China Lanka Motors", industry: "Automotive", logo: "/logos/china-lanka-motors.png", bg: "#ffffff", large: true },
-  { name: "Valor", industry: "Fashion E-Commerce", logo: "/logos/valor.png", bg: "#040404" },
-  { name: "Jayas Victory Travels", industry: "Travel & Tourism", logo: "/logos/jayas-victory-travels.png", bg: "#fdfdfd", large: true },
-  { name: "REHOB", industry: "Artist Management", logo: "/logos/rehob.png", bg: "#131315" },
-  { name: "Prasanna Tailors", industry: "Tailoring", logo: "/logos/prasanna-tailors.png", bg: "#100f0c" },
-  { name: "Voigue", industry: "Corporate & Careers", logo: "/logos/voigue.png", bg: "#ffffff" },
-  { name: "Amara", industry: "Construction", logo: "/logos/amara.png", bg: "#1e1e1e" },
-  { name: "Bloom Coffee Shop", industry: "Café", logo: "/logos/bloom.png", bg: "#000000" },
-];
+// Client logos are edited in the SYNCODE portal (Website → Client logos).
+// Order them so light and dark tiles alternate across the grid.
+const clients: Client[] = content.clients;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -218,8 +202,8 @@ export const ProjectsPreview = () => (
       ))}
     </ul>
     <div aria-hidden="true" className="relative z-10 space-y-2 md:space-y-3">
-      <LogoRow items={clients.slice(0, 4)} direction="right" />
-      <LogoRow items={clients.slice(4)} direction="left" />
+      <LogoRow items={clients.slice(0, Math.ceil(clients.length / 2))} direction="right" />
+      <LogoRow items={clients.slice(Math.ceil(clients.length / 2))} direction="left" />
     </div>
 
     <NameMarquee />
