@@ -6,6 +6,7 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "@/components/layout/Navbar";
 import ScrollToTop from "./components/ScrollToTop";
 import WhatsAppButton from "./components/WhatsAppButton";
+import ChristmasEffects from "./components/ChristmasEffects";
 import { usePageMeta } from "./hooks/use-page-meta";
 import { isLocalFullScreen, localRoutes } from "./local-pages";
 import Index from "./pages/Index";
@@ -29,6 +30,7 @@ const AppContent = () => {
       {!isFullScreen && <Navbar />}
       {!isFullScreen && <ScrollToTop />}
       {!isFullScreen && <WhatsAppButton />}
+      {!isFullScreen && <ChristmasEffects />}
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/services" element={<Services />} />

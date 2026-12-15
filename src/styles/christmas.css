@@ -1,0 +1,88 @@
+/* Christmas season decorations (see components/ChristmasEffects.tsx) */
+
+.xmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* Santa's sleigh: crosses the upper part of the screen, bobbing gently */
+.xmas-sleigh {
+  position: fixed;
+  top: 16vh;
+  left: 0;
+  z-index: 40;
+  pointer-events: none;
+  color: rgba(255, 255, 255, 0.92);
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.35));
+  animation: xmas-fly 16s linear forwards;
+}
+
+.xmas-sleigh-bob {
+  animation: xmas-bob 2.4s ease-in-out infinite alternate;
+}
+
+.xmas-sleigh-svg {
+  display: block;
+  width: clamp(140px, 18vw, 220px);
+  height: auto;
+}
+
+@keyframes xmas-fly {
+  0% {
+    transform: translateX(-260px) translateY(30px) rotate(-4deg);
+  }
+  100% {
+    transform: translateX(calc(100vw + 40px)) translateY(-50px) rotate(-6deg);
+  }
+}
+
+@keyframes xmas-bob {
+  from {
+    transform: translateY(-6px);
+  }
+  to {
+    transform: translateY(6px);
+  }
+}
+
+/* Santa hat perched on the navbar logo */
+.xmas-hat {
+  position: absolute;
+  top: -15px;
+  left: -10px;
+  width: 34px;
+  height: auto;
+  transform: rotate(-22deg);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+
+/* Small switch to turn the snow off and on */
+.xmas-toggle {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(12px);
+  transition: background 0.3s, opacity 0.3s, transform 0.3s;
+}
+
+.xmas-toggle:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: rotate(30deg);
+}
+
+.xmas-toggle.is-off {
+  opacity: 0.45;
+}

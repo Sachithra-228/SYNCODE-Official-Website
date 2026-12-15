@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
 import logo from "@/assets/syncode-logo.png";
 import { RollText } from "@/components/ui/roll-text";
+import { SantaHat } from "@/components/ChristmasEffects";
 
 const navItems = [
   { name: "Home", path: "/" },
@@ -56,9 +57,12 @@ export const Navbar = () => {
         >
           {/* Logo */}
           <Link to="/" className="flex items-center pl-2">
-            <div className="h-10 w-10 rounded-full overflow-hidden flex items-center justify-center bg-foreground/10">
-              <img src={logo} alt="SYNCODE" className="h-full w-full object-cover" />
-            </div>
+            <span className="relative block">
+              <div className="h-10 w-10 rounded-full overflow-hidden flex items-center justify-center bg-foreground/10">
+                <img src={logo} alt="SYNCODE" className="h-full w-full object-cover" />
+              </div>
+              <SantaHat />
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
